@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ИИ-панель</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --red:#c4141f; --red-soft:rgba(196,20,31,.55); --txt:#e4e4e4; --dim:#8a8a8a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; color:var(--txt); background:#000;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+  body { background:#000 url('bg.jpg') center / cover fixed no-repeat; padding:18px;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px)); }
+  body::before { content:""; position:fixed; inset:0; z-index:-1;
+    background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.85) 100%); }
+  h1 { font-size:22px; font-weight:700; margin:6px 4px 18px; color:#f0f0f0; text-shadow:0 2px 14px rgba(0,0,0,.9); }
+  .card { background:rgba(22,22,24,.62); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.07); border-radius:22px; padding:16px; margin-bottom:14px; }
+  .label { font-size:13px; color:var(--dim); margin:0 4px 10px; font-weight:600; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { font:inherit; font-size:16px; font-weight:500; color:#ececec; background:rgba(34,34,36,.78);
+    border:1px solid var(--red-soft); border-radius:14px; padding:14px 12px; cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 0 10px rgba(196,20,31,.18);
+    transition:transform .12s ease, background .2s; -webkit-tap-highlight-color:transparent; }
+  button:active { transform:scale(.97); background:rgba(60,10,14,.85); }
+  button.wide { grid-column:1 / -1; }
+  input, textarea { width:100%; font:inherit; font-size:16px; color:#eee; background:rgba(10,10,12,.7);
+    border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:13px 14px; margin-bottom:10px; }
+  input:focus, textarea:focus { outline:none; border-color:var(--red); }
+  textarea { min-height:90px; resize:vertical; }
+  .hint { color:var(--dim); font-size:13px; margin:8px 4px 0; line-height:1.4; }
+</style></head><body>
+<h1>ИИ-ответчик</h1>
+<div class="card"><div class="label">Режим ответов</div><div class="grid" id="modes"></div></div>
+<div class="card"><div class="label">Работа</div><div class="grid">
+  <button class="wide" onclick="send({action:'offline'})">Офлайн-режим: вкл / выкл</button>
+  <button class="wide" onclick="send({action:'auto'})">Авто-режим: вкл / выкл</button>
+  <button class="wide" onclick="send({action:'status'})">Показать статус</button>
+</div><div class="hint">После нажатия панель закроется, а бот пришлёт подтверждение в чат.</div></div>
+<script>
+  const MODES = [["boy","👦 Парень"],["smart","🧠 Умный"],["dumb","🤪 Глупый"],
+                 ["girl","👧 Девушка"],["blonde","👱‍♀️ Блондинка"],["flirt","😏 Флирт"]];
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  function send(obj) {
+    if (!tg || !tg.sendData) { alert("Открой панель через кнопку в Telegram."); return; }
+    tg.sendData(JSON.stringify(obj));
+  }
+  const box = document.getElementById("modes");
+  MODES.forEach(([key, label]) => {
+    const b = document.createElement("button");
+    b.textContent = label; b.onclick = () => send({ action: "mode", mode: key });
+    box.appendChild(b);
+  });
+</script></body></html>
